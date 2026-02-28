@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Pro News</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    
+    <style>
+        body {
+            margin: 0;
+            font-family: 'Segoe UI', sans-serif;
+            background: #f4f6f9;
+        }
+
+        header {
+            background: linear-gradient(45deg, #1e3c72, #2a5298);
+            color: white;
+            padding: 20px;
+            text-align: center;
+        }
+
+        nav {
+            text-align: center;
+            padding: 10px;
+            background: white;
+        }
+
+        nav button {
+            padding: 8px 15px;
+            margin: 5px;
+            border: none;
+            border-radius: 20px;
+            background: #2a5298;
+            color: white;
+            cursor: pointer;
+        }
+
+        .container {
+            padding: 20px;
+        }
+
+        .card {
+            background: white;
+            padding: 15px;
+            margin-bottom: 15px;
+            border-radius: 10px;
+            box-shadow: 0 3px 8px rgba(0,0,0,0.1);
+        }
+
+        footer {
+            background: #1e3c72;
+            color: white;
+            text-align: center;
+            padding: 15px;
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1>Pro News</h1>
+    <p>Latest Headlines</p>
+</header>
+
+<nav>
+    <button onclick="loadNews('home')">Home</button>
+    <button onclick="loadNews('sports')">Sports</button>
+    <button onclick="loadNews('technology')">Technology</button>
+</nav>
+
+<div class="container" id="news">
+Loading news...
+</div>
+
+<footer>
+    © 2026 Pro News
+</footer>
+
+<script>
+
+function loadNews(category) {
+
+    let rssUrl = "";
+
+    if(category === "home") {
+        rssUrl = "https://news.google.com/rss?hl=en-US&gl=US&ceid=US:en";
+    }
+
+    if(category === "sports") {
+        rssUrl = "https://news.google.com/rss/headlines/section/topic/SPORTS?hl=en-US&gl=US&ceid=US:en";
+    }
+
+    if(category === "technology") {
+        rssUrl = "https://news.google.com/rss/headlines/section/topic/TECHNOLOGY?hl=en-US&gl=US&ceid=US:en";
+    }
+
+    fetch("https://api.allorigins.win/get?url=" + encodeURIComponent(rssUrl))
+    .then(response => response.json())
+    .then(data => {
+        const parser = new DOMParser();
+        const xml = parser.parseFromString(data.contents, "text/xml");
+        const items = xml.querySelectorAll("item");
+        const newsDiv = document.getElementById("news");
+        newsDiv.innerHTML = "";
+
+        items.forEach((item, index) => {
+            if(index < 10) {
+                const title = item.querySelector("title").textContent;
+                const link = item.querySelector("link").textContent;
+
+                newsDiv.innerHTML += `
+                    <div class="card">
+                        <a href="${link}" target="_blank">
+                            <h3>${title}</h3>
+                        </a>
+                    </div>
+                `;
+            }
+        });
+    })
+    .catch(error => {
+        document.getElementById("news").innerHTML = "Failed to load news.";
+    });
+}
+
+loadNews('home');
+
+</script>
+
+</body>
+</html>
